@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import mongoSanitize from 'express-mongo-sanitize';
 import mongoose from 'mongoose';
 import pinoHttp from 'pino-http';
 import logger from './config/logger.js';
@@ -14,17 +15,22 @@ import errorMiddleware from './middleware/errorHandler.js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+
 app.use(helmet()); 
-
-
 app.use(cors({ origin: 'http://localhost:5173' })); 
 
 app.use(express.json());
+
+
+app.use(mongoSanitize()); 
+
 app.use(pinoHttp({ logger }));
+
 
 app.use('/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/notes', noteRoutes);
+
 
 app.use(errorMiddleware.notFound);
 app.use(errorMiddleware.errorHandler);
@@ -44,14 +50,18 @@ const startServer = async () => {
       process.exit(1);
     }
     
-  
     app.listen(PORT, (error) => {
       if (error) {
         logger.error(
           { err: { name: error.name, message: error.message } },
           'Failed to bind server port'
         );
-        mongoose.connection.close().finally(() => process.exit(1));
+        
+      
+        mongoose.connection.close()
+          .catch((err) => logger.error('Error closing mongoose connection', err))
+          .finally(() => process.exit(1));
+          
         return;
       }
       logger.info(`Server running on port ${PORT}`);
@@ -61,7 +71,6 @@ const startServer = async () => {
     process.exit(1);
   }
 };
-
 
 if (process.env.NODE_ENV !== 'test') {
   startServer();

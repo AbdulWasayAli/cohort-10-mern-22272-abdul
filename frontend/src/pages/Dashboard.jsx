@@ -32,7 +32,8 @@ const Dashboard = () => {
     if (!localStorage.getItem('token')) {
       navigate('/login');
     } else {
-      fetchNotes();
+    
+      fetchNotes().catch(console.error); 
     }
   }, [navigate]);
 
@@ -41,14 +42,16 @@ const Dashboard = () => {
     setIsSubmitting(true);
     try {
       if (editId) {
-        await api.put(`/notes/${editId}`, { title, content });
+      
+        await api.put(`/notes/${encodeURIComponent(editId)}`, { title, content });
       } else {
         await api.post('/notes', { title, content });
       }
       setTitle('');
       setContent('');
       setEditId(null); 
-      fetchNotes(); 
+      
+      fetchNotes().catch(console.error); 
     } catch (error) {
       alert(editId ? 'Failed to update note' : 'Failed to create note');
     } finally {
@@ -72,11 +75,13 @@ const Dashboard = () => {
   const handleDelete = async (id) => {
     if(!window.confirm("Kya aap waqai yeh note delete karna chahte hain?")) return;
     try {
-      await api.delete(`/notes/${id}`);
+      
+      await api.delete(`/notes/${encodeURIComponent(id)}`);
       if (editId === id) {
         handleCancelEdit();
       }
-      fetchNotes(); 
+  
+      fetchNotes().catch(console.error); 
     } catch (error) {
       alert('Failed to delete note');
     }

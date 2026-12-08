@@ -12,8 +12,11 @@ const Login = () => {
     e.preventDefault();
     try {
       const res = await api.post('/auth/login', { email, password });
-      localStorage.setItem('token', res.data.token);
+      
+      
+      localStorage.setItem('token', String(res.data.token));
       localStorage.setItem('user', JSON.stringify(res.data.user));
+      
       alert('Login Successful!');
       navigate('/dashboard');
       window.location.reload(); 
