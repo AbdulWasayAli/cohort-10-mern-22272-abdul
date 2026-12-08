@@ -32,7 +32,6 @@ const Dashboard = () => {
     if (!localStorage.getItem('token')) {
       navigate('/login');
     } else {
-    
       fetchNotes().catch(console.error); 
     }
   }, [navigate]);
@@ -40,9 +39,16 @@ const Dashboard = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    
+    
+    if (editId && !/^[0-9a-fA-F]{24}$/.test(editId)) {
+      alert("Invalid Note ID");
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       if (editId) {
-      
         await api.put(`/notes/${encodeURIComponent(editId)}`, { title, content });
       } else {
         await api.post('/notes', { title, content });
@@ -50,7 +56,6 @@ const Dashboard = () => {
       setTitle('');
       setContent('');
       setEditId(null); 
-      
       fetchNotes().catch(console.error); 
     } catch (error) {
       alert(editId ? 'Failed to update note' : 'Failed to create note');
@@ -74,13 +79,18 @@ const Dashboard = () => {
 
   const handleDelete = async (id) => {
     if(!window.confirm("Kya aap waqai yeh note delete karna chahte hain?")) return;
+    
+  
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      alert("Invalid Note ID");
+      return;
+    }
+
     try {
-      
       await api.delete(`/notes/${encodeURIComponent(id)}`);
       if (editId === id) {
         handleCancelEdit();
       }
-  
       fetchNotes().catch(console.error); 
     } catch (error) {
       alert('Failed to delete note');

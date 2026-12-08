@@ -14,8 +14,15 @@ const Login = () => {
       const res = await api.post('/auth/login', { email, password });
       
       
-      localStorage.setItem('token', String(res.data.token));
-      localStorage.setItem('user', JSON.stringify(res.data.user));
+      const safeToken = String(res.data.token);
+      const safeUser = JSON.stringify({
+        id: String(res.data.user.id),
+        name: String(res.data.user.name),
+        email: String(res.data.user.email)
+      });
+
+      localStorage.setItem('token', safeToken);
+      localStorage.setItem('user', safeUser);
       
       alert('Login Successful!');
       navigate('/dashboard');
