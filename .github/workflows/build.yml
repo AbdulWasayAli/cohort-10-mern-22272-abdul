@@ -27,12 +27,9 @@ jobs:
           node-version: '20'
 
       
-      - name: Install Dependencies
-        run: |
-          npm install
-          cd backend && npm install
+      - name: Install Backend Dependencies
+        run: cd backend && npm install
 
-      # Tests chalayein aur coverage banayein
       - name: Run Backend Tests with Coverage
         run: cd backend && npm test
         env:
@@ -40,7 +37,6 @@ jobs:
           MONGODB_URI: mongodb://localhost:27017/notes-app-test
           MONGODB_URI_TEST: mongodb://localhost:27017/notes-app-test
 
-      
       - name: Fix LCOV Paths for SonarCloud
         run: sed -i 's|SF:|SF:backend/|g' backend/coverage/lcov.info
 
