@@ -26,9 +26,13 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Backend Dependencies
-        run: cd backend && npm install
+      
+      - name: Install Dependencies
+        run: |
+          npm install
+          cd backend && npm install
 
+      # Tests chalayein aur coverage banayein
       - name: Run Backend Tests with Coverage
         run: cd backend && npm test
         env:
@@ -36,9 +40,9 @@ jobs:
           MONGODB_URI: mongodb://localhost:27017/notes-app-test
           MONGODB_URI_TEST: mongodb://localhost:27017/notes-app-test
 
-     
-      - name: Verify Coverage File Exists
-        run: ls -la backend/coverage/lcov.info
+      
+      - name: Fix LCOV Paths for SonarCloud
+        run: sed -i 's|SF:|SF:backend/|g' backend/coverage/lcov.info
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@v3
