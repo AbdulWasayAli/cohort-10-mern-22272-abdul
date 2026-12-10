@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import mongoSanitize from 'express-mongo-sanitize';
 import mongoose from 'mongoose';
 import pinoHttp from 'pino-http';
 import logger from './config/logger.js';
@@ -18,7 +17,6 @@ const PORT = process.env.PORT || 5000;
 app.use(helmet()); 
 app.use(cors({ origin: 'http://localhost:5173' })); 
 app.use(express.json());
-app.use(mongoSanitize()); 
 app.use(pinoHttp({ logger }));
 
 app.use('/health', healthRoutes);
@@ -64,7 +62,6 @@ const startServer = async () => {
 };
 
 if (process.env.NODE_ENV !== 'test') {
-
   startServer().catch((err) => logger.error('Failed to start server', err));
 }
 
